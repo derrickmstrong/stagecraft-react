@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { Router } from 'express';
 import { pool } from '../db/pool';
-import { signSession } from '../middleware/auth';
+import { requireAuth, signSession } from '../middleware/auth';
 
 export const authRouter = Router();
 
@@ -49,3 +49,7 @@ authRouter.post('/logout', (_req, res) => {
   res.clearCookie('session');
   res.json({ ok: true });
 });
+
+// Lets the client ask "am I signed in?" on page load. requireAuth does the
+// work: it 401s without a valid session cookie, so reaching the handler is the answer.
+authRouter.get('/me', requireAuth, (_req, res) => res.json({ ok: true }));
