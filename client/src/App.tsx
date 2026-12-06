@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { request } from './api/client'
+import ApplicationList from './ApplicationList'
 import LoginForm from './LoginForm'
 
 // Session state: null while we ask the server, then true/false.
@@ -17,7 +18,12 @@ function Gate() {
 
   if (signedIn === null) return <p>Loading…</p>
   if (!signedIn) return <LoginForm onSignedIn={() => setSignedIn(true)} />
-  return <button onClick={logout}>Sign out</button> // step 3 renders the list here
+  return (
+    <>
+      <button onClick={logout}>Sign out</button>
+      <ApplicationList base="/applications" />
+    </>
+  )
 }
 
 function App() {
@@ -27,7 +33,14 @@ function App() {
   return (
     <main>
       <h1>Stagecraft</h1>
-      {isDemo ? <p>Demo mode</p> : <Gate />}
+      {isDemo ? (
+        <>
+          <p>Demo data, reset nightly.</p>
+          <ApplicationList base="/demo/applications" />
+        </>
+      ) : (
+        <Gate />
+      )}
     </main>
   )
 }
