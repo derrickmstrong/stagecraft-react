@@ -4,6 +4,22 @@ A multi-stage record tracker: create records, move them through a status
 pipeline, filter and sort them, and get emailed when something's due.
 See `README.md` for the stack summary and how to run it locally.
 
+## Status (keep this current)
+
+- Client: Vite + React + TS scaffold in place. UI not built yet.
+- Server: Express API built — auth, applications CRUD, `/demo` routes,
+  both cron jobs (interview reminders, nightly demo reset). Schema
+  migrated onto the live database; demo data seeded and verified.
+- Owner account not seeded yet (needs a real password via
+  `npm run seed:owner`).
+- Next up: client UI — application list/board, create/edit forms,
+  filter/sort.
+
+Work on this repo may happen from more than one place (a chat session,
+Claude Code in VS Code, etc.) — before you finish working here, update
+this section with what changed and what's next, so the next session
+doesn't have to reconstruct it from `git log`.
+
 ## Conventions to follow
 
 - **No ORM.** Data access is plain SQL via `pg` — write queries by hand,
