@@ -46,6 +46,17 @@ describe('POST /api/auth/login', () => {
   });
 });
 
+describe('login input that is not text', () => {
+  // These reach bcrypt or Postgres as the wrong type, so they must be turned away up front.
+  it.each([
+    { email: 'a@b.co', password: 12345 },
+    { email: { $ne: '' }, password: 'x' },
+    { email: ['a@b.co'], password: 'x' },
+  ])('answers 400 for %j', async (body) => {
+    expect((await login(body)).status).toBe(400);
+  });
+});
+
 describe('POST /api/auth/logout', () => {
   it('clears the session cookie', async () => {
     const res = await request(app).post('/api/auth/logout');

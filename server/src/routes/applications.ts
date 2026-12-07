@@ -2,13 +2,12 @@ import { Router } from 'express';
 import { pool } from '../db/pool';
 import { AuthedRequest, requireAuth } from '../middleware/auth';
 import { applicationConfirmationEmail, sendEmail } from '../lib/email';
+import { rejectBadId, STATUS_ERROR, STATUSES, Status } from '../lib/validate';
 
 export const applicationsRouter = Router();
 
-const STATUSES = ['Applied', 'Phone Screen', 'Interview', 'Offer', 'Rejected'] as const;
-type Status = (typeof STATUSES)[number];
-
 applicationsRouter.use(requireAuth);
+applicationsRouter.param('id', rejectBadId);
 
 /**
  * List the signed-in user's applications. Supports ?status=X to filter to
@@ -54,7 +53,7 @@ applicationsRouter.post('/', async (req: AuthedRequest, res) => {
     return;
   }
   if (status && !STATUSES.includes(status)) {
-    res.status(400).json({ error: `status must be one of ${STATUSES.join(', ')}` });
+    res.status(400).json({ error: STATUS_ERROR });
     return;
   }
 
@@ -89,7 +88,7 @@ applicationsRouter.patch('/:id', async (req: AuthedRequest, res) => {
   };
 
   if (status && !STATUSES.includes(status)) {
-    res.status(400).json({ error: `status must be one of ${STATUSES.join(', ')}` });
+    res.status(400).json({ error: STATUS_ERROR });
     return;
   }
 

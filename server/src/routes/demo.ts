@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { pool } from '../db/pool';
+import { rejectBadId, STATUS_ERROR, STATUSES, Status } from '../lib/validate';
 
 export const demoRouter = Router();
+demoRouter.param('id', rejectBadId);
 
 /**
  * Publicly browsable, no auth required — deliberately separate from the
@@ -34,7 +36,7 @@ demoRouter.post('/applications', async (req, res) => {
   const { company, role, status, date_applied, interview_date, notes } = req.body as {
     company?: string;
     role?: string;
-    status?: string;
+    status?: Status;
     date_applied?: string;
     interview_date?: string | null;
     notes?: string | null;
@@ -42,6 +44,10 @@ demoRouter.post('/applications', async (req, res) => {
 
   if (!company || !role || !date_applied) {
     res.status(400).json({ error: 'company, role, and date_applied are required' });
+    return;
+  }
+  if (status && !STATUSES.includes(status)) {
+    res.status(400).json({ error: STATUS_ERROR });
     return;
   }
 
@@ -57,6 +63,10 @@ demoRouter.post('/applications', async (req, res) => {
 demoRouter.patch('/applications/:id', async (req, res) => {
   const userId = await demoUserId();
   const { company, role, status, date_applied, interview_date, notes } = req.body as Record<string, string | null | undefined>;
+  if (status && !STATUSES.includes(status as Status)) {
+    res.status(400).json({ error: STATUS_ERROR });
+    return;
+  }
 
   const { rows } = await pool.query(
     `update applications set

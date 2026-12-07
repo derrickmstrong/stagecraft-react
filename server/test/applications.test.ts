@@ -159,6 +159,14 @@ describe('DELETE /api/applications/:id', () => {
   });
 });
 
+// Ids are Postgres integers. Anything else cannot match a record, so it is a plain 404.
+describe('ids that cannot match a record', () => {
+  it.each(['abc', '1.5', '-1', '0', '99999999999'])('PATCH and DELETE with id %s answer 404', async (id) => {
+    expect((await call(alice, 'patch', `/${id}`).send({ role: 'x' })).status).toBe(404);
+    expect((await call(alice, 'delete', `/${id}`)).status).toBe(404);
+  });
+});
+
 // The most important tests here: one user must never see or change another's data.
 describe('isolation between users', () => {
   it("never lists another user's records", async () => {

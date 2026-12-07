@@ -88,6 +88,19 @@ describe('PATCH and DELETE /api/demo/applications/:id', () => {
   });
 });
 
+describe('demo input that would break the database', () => {
+  it('rejects a status that is not in the pipeline, on create and on edit', async () => {
+    expect((await demo('post').send({ company: 'x', role: 'x', date_applied: '2026-05-01', status: 'Ghosted' })).status).toBe(400);
+    const { body } = await demo('get');
+    expect((await demo('patch', `/${body[0].id}`).send({ status: 'Ghosted' })).status).toBe(400);
+  });
+
+  it.each(['abc', '1.5', '-1', '0', '99999999999'])('PATCH and DELETE with id %s answer 404', async (id) => {
+    expect((await demo('patch', `/${id}`).send({ role: 'x' })).status).toBe(404);
+    expect((await demo('delete', `/${id}`)).status).toBe(404);
+  });
+});
+
 describe('the nightly reset', () => {
   it("undoes whatever visitors did, and leaves real users' records alone", async () => {
     const seeded = companies(await demo('get')).sort();

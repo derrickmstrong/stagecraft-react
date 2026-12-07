@@ -13,7 +13,8 @@ export const authRouter = Router();
 authRouter.post('/login', async (req, res) => {
   const { email, password } = req.body as { email?: string; password?: string };
 
-  if (!email || !password) {
+  // typeof matters: a JSON body can hold numbers or arrays, which would reach bcrypt or Postgres as the wrong type.
+  if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
     res.status(400).json({ error: 'Email and password are required' });
     return;
   }
