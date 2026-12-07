@@ -27,8 +27,12 @@ See `README.md` for the stack summary and how to run it locally.
   reset). `date` columns are returned as `YYYY-MM-DD` strings
   (`src/db/pool.ts`).
 - Owner account seeded; schema migrated onto the live database.
-- No automated tests yet.
-- Next up: tests, then deployment (one phase at a time).
+- Tests: `npm test` in `client/` (Vitest + Testing Library) and in
+  `server/` (Vitest + supertest against a real, separate test database
+  configured in the gitignored `server/.env.test`; the setup refuses to
+  run against the database in `.env`). The server runs on Express 5, and
+  shared request validation lives in `server/src/lib/validate.ts`.
+- Next up: deployment.
 
 Work on this repo may happen from more than one place (a chat session,
 Claude Code in VS Code, etc.) — before you finish working here, update
