@@ -8,7 +8,9 @@ See `README.md` for the stack summary and how to run it locally.
 
 - Client: built. Session gate + login, list and board views (one toggle),
   create/edit/delete, status filter, search, sort, per-status counts, and
-  a public `/demo` mode. Filter/sort/search run in the client; view,
+  a public `/demo` mode. Cards and table rows open a modal (add, edit,
+  delete, and an immediate-save status control); there is no
+  drag-and-drop, for accessibility reasons. Filter/sort/search run in the client; view,
   sort, and filter choices are remembered in `localStorage`.
 - Styling: Tailwind v4 + shadcn/ui (Radix base, Nova preset). Components
   live in `client/src/components/ui/` (add more with
@@ -16,6 +18,10 @@ See `README.md` for the stack summary and how to run it locally.
   `client/src/statusStyle.ts`. Responsive: phones get stacked cards,
   tablets a two-column card grid, `lg` (1024px) and up the table; the
   board lanes stack on phones and sit side by side from `md`.
+- Structure: `ApplicationList.tsx` is orchestration only. Query logic is
+  in `applicationQuery.ts` (pure), view state in `useListControls`, UI in
+  `ListToolbar`, `StatusSummary`, `ApplicationTable`, `ApplicationBoard`,
+  `ApplicationCard`, `ApplicationDialog`.
 - Server: Express API built — auth (login/logout/me), applications CRUD,
   `/demo` routes, both cron jobs (interview reminders, nightly demo
   reset). `date` columns are returned as `YYYY-MM-DD` strings
