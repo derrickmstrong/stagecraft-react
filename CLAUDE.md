@@ -23,8 +23,8 @@ See `README.md` for the stack summary and how to run it locally.
   `ListToolbar`, `StatusSummary`, `ApplicationTable`, `ApplicationBoard`,
   `ApplicationCard`, `ApplicationDialog`.
 - Server: Express API built — auth (login/logout/me), applications CRUD,
-  `/demo` routes, both cron jobs (interview reminders, nightly demo
-  reset). `date` columns are returned as `YYYY-MM-DD` strings
+  `/demo` routes, and two cron routes (`/api/cron/reminders`,
+  `/api/cron/reset-demo`, guarded by `CRON_SECRET`; no in-process scheduler). `date` columns are returned as `YYYY-MM-DD` strings
   (`src/db/pool.ts`).
 - Owner account seeded; schema migrated onto the live database.
 - Tests: `npm test` in `client/` (Vitest + Testing Library) and in
@@ -32,7 +32,10 @@ See `README.md` for the stack summary and how to run it locally.
   configured in the gitignored `server/.env.test`; the setup refuses to
   run against the database in `.env`). The server runs on Express 5, and
   shared request validation lives in `server/src/lib/validate.ts`.
-- Next up: deployment.
+- Deployment: configured for one Vercel project (`vercel.json`, `api/index.js`);
+  the steps and the post-deploy checks are in `README.md`. Production
+  environment variables are set by the owner in Vercel, never in the repo.
+- Next up: push, deploy, and run the README's post-deploy checks.
 
 Work on this repo may happen from more than one place (a chat session,
 Claude Code in VS Code, etc.) — before you finish working here, update
