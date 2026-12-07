@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import ApplicationForm from './ApplicationForm'
@@ -17,9 +18,19 @@ type Props = {
 // One modal for add, edit, delete and move. Moving saves right away; the
 // form saves the rest. Radix handles focus trapping, Esc and focus return.
 export default function ApplicationDialog({ open, record, onClose, onSave, onDelete, onMove }: Props) {
+  // Radix only restores focus to a <Dialog.Trigger>, and this dialog is opened
+  // from state, so remember what had focus and hand it back on close.
+  const opener = useRef<Element | null>(null)
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        onOpenAutoFocus={() => { opener.current = document.activeElement }}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault()
+          if (opener.current instanceof HTMLElement) opener.current.focus()
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{record ? record.company : 'Add record'}</DialogTitle>
           <DialogDescription className="sr-only">{record ? 'Edit, move or delete this record.' : 'Fill in the details.'}</DialogDescription>
