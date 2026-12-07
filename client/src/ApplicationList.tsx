@@ -13,43 +13,23 @@ import StatusSelect from './StatusSelect'
 import { STATUS_STYLE } from './statusStyle'
 import { useApplications } from './useApplications'
 import { useStoredState } from './useStoredState'
-import { STATUSES, type Application, type SortField, type Status } from './types'
-
-// 'YYYY-MM-DD' strings sort correctly as plain text. Missing dates go last
-// in either direction, so "Interview soonest" never leads with blanks.
-const byDate = (field: SortField, dir: 1 | -1) => (a: Application, b: Application) => {
-  const x = a[field]
-  const y = b[field]
-  if (!x || !y) return x ? -1 : y ? 1 : 0
-  return dir * x.localeCompare(y)
-}
-
-const SORTS = {
-  'Newest applied': byDate('date_applied', -1),
-  'Oldest applied': byDate('date_applied', 1),
-  'Interview soonest': byDate('interview_date', 1),
-  'Interview latest': byDate('interview_date', -1),
-}
+import { countByStatus, queryApplications, SORTS, type SortName } from './applicationQuery'
+import type { Application, Status } from './types'
 
 export default function ApplicationList({ base }: { base: string }) {
   const { applications, error, save, remove } = useApplications(base)
   const [editing, setEditing] = useState<Application | 'new' | null>(null)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useStoredState<Status | ''>('status', '')
-  const [sort, setSort] = useStoredState<keyof typeof SORTS>('sort', 'Newest applied')
+  const [sort, setSort] = useStoredState<SortName>('sort', 'Newest applied')
   const [view, setView] = useStoredState<'list' | 'board'>('view', 'list')
 
   if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>
   if (!applications) return <p className="text-sm text-muted-foreground">Loading…</p>
 
   const record = editing === 'new' ? undefined : (editing ?? undefined)
-  // filter() returns a new array, so sorting it in place leaves state untouched.
-  const needle = query.trim().toLowerCase()
-  const visible = applications
-    .filter((a) => !status || a.status === status)
-    .filter((a) => !needle || `${a.company} ${a.role}`.toLowerCase().includes(needle))
-    .sort(SORTS[sort])
-  const counts = STATUSES.map((s) => [s, applications.filter((a) => a.status === s).length] as const)
+  const visible = queryApplications(applications, { status, search: query, sort })
+  const counts = countByStatus(applications)
 
   // Row/card actions have no form to show an error in, so surface it with an alert.
   const run = (action: Promise<unknown>) => action.catch((err: Error) => alert(err.message))
@@ -74,7 +54,7 @@ export default function ApplicationList({ base }: { base: string }) {
           value={status || 'all'}
           onValueChange={(v) => setStatus(v === 'all' ? '' : (v as Status))}
         />
-        <Select value={sort} onValueChange={(v) => setSort(v as keyof typeof SORTS)}>
+        <Select value={sort} onValueChange={(v) => setSort(v as SortName)}>
           <SelectTrigger aria-label="Sort by" className="flex-1 sm:flex-none">
             <SelectValue />
           </SelectTrigger>
