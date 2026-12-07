@@ -1,9 +1,14 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    // '@/components/ui/button' instead of '../../components/ui/button'
+    alias: { '@': new URL('./src', import.meta.url).pathname },
+  },
   server: {
     // Forward /api/* to the Express server. The browser only ever talks to
     // the Vite origin, so the session cookie is same-origin: no CORS
