@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterAll, describe, expect, it } from 'vitest';
-import { app } from '../src/app';
+import defaultExport, { app } from '../src/app';
 import { pool } from '../src/db/pool';
 
 afterAll(() => pool.end());
@@ -10,6 +10,10 @@ describe('test harness', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true });
+  });
+
+  it('also exports the app as the default, which is what Vercel runs', () => {
+    expect(defaultExport).toBe(app);
   });
 
   it('reaches the migrated test database', async () => {

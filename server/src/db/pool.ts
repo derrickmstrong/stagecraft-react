@@ -15,4 +15,6 @@ types.setTypeParser(types.builtins.DATE, (value) => value);
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
+  // Small on purpose: many function instances may run at once, and each holds its own pool.
+  max: 5,
 });
