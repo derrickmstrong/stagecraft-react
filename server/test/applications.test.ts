@@ -159,6 +159,21 @@ describe('DELETE /api/applications/:id', () => {
   });
 });
 
+// Dates must be real calendar days in YYYY-MM-DD form. Without this check Postgres throws.
+describe('dates that are not real dates', () => {
+  it.each(['banana', '2026-02-30', '2026-13-01', '03/01/2026', 20260301])('rejects %s, on create and on edit', async (bad) => {
+    expect((await create(alice, { date_applied: bad })).status).toBe(400);
+    expect((await create(alice, { interview_date: bad })).status).toBe(400);
+    const { body } = await create(alice);
+    expect((await call(alice, 'patch', `/${body.id}`).send({ date_applied: bad })).status).toBe(400);
+    expect((await call(alice, 'patch', `/${body.id}`).send({ interview_date: bad })).status).toBe(400);
+  });
+
+  it('accepts a leap day, and a null interview date means "none"', async () => {
+    expect((await create(alice, { date_applied: '2028-02-29', interview_date: null })).status).toBe(201);
+  });
+});
+
 // Ids are Postgres integers. Anything else cannot match a record, so it is a plain 404.
 describe('ids that cannot match a record', () => {
   it.each(['abc', '1.5', '-1', '0', '99999999999'])('PATCH and DELETE with id %s answer 404', async (id) => {

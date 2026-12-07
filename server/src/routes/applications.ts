@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { pool } from '../db/pool';
 import { AuthedRequest, requireAuth } from '../middleware/auth';
 import { applicationConfirmationEmail, sendEmail } from '../lib/email';
-import { rejectBadId, STATUS_ERROR, STATUSES, Status } from '../lib/validate';
+import { DATE_ERROR, hasBadDate, rejectBadId, STATUS_ERROR, STATUSES, Status } from '../lib/validate';
 
 export const applicationsRouter = Router();
 
@@ -56,6 +56,10 @@ applicationsRouter.post('/', async (req: AuthedRequest, res) => {
     res.status(400).json({ error: STATUS_ERROR });
     return;
   }
+  if (hasBadDate(req.body)) {
+    res.status(400).json({ error: DATE_ERROR });
+    return;
+  }
 
   const { rows } = await pool.query(
     `insert into applications (user_id, company, role, status, date_applied, interview_date, notes)
@@ -89,6 +93,10 @@ applicationsRouter.patch('/:id', async (req: AuthedRequest, res) => {
 
   if (status && !STATUSES.includes(status)) {
     res.status(400).json({ error: STATUS_ERROR });
+    return;
+  }
+  if (hasBadDate(req.body)) {
+    res.status(400).json({ error: DATE_ERROR });
     return;
   }
 

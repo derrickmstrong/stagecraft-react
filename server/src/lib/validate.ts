@@ -17,3 +17,16 @@ export const rejectBadId: RequestParamHandler = (_req, res, next, id) => {
   }
   res.status(404).json({ error: 'Application not found' });
 };
+
+export const DATE_ERROR = 'date_applied and interview_date must be real dates in YYYY-MM-DD form';
+
+// JS rolls '2026-02-30' over to March 2, so check the date survives a round trip.
+const isDate = (value: unknown): boolean => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+/** True when a date field is present but not a real date. null means "no date" and is fine. */
+export const hasBadDate = ({ date_applied, interview_date }: { date_applied?: unknown; interview_date?: unknown }) =>
+  [date_applied, interview_date].some((value) => value != null && !isDate(value));

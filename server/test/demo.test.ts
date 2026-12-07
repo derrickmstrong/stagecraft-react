@@ -95,6 +95,14 @@ describe('demo input that would break the database', () => {
     expect((await demo('patch', `/${body[0].id}`).send({ status: 'Ghosted' })).status).toBe(400);
   });
 
+  it.each(['banana', '2026-02-30', 20260301])('rejects %s as a date, on create and on edit', async (bad) => {
+    expect((await demo('post').send({ company: 'x', role: 'x', date_applied: bad })).status).toBe(400);
+    expect((await demo('post').send({ company: 'x', role: 'x', date_applied: '2026-05-01', interview_date: bad })).status).toBe(400);
+    const { body } = await demo('get');
+    expect((await demo('patch', `/${body[0].id}`).send({ date_applied: bad })).status).toBe(400);
+    expect((await demo('patch', `/${body[0].id}`).send({ interview_date: bad })).status).toBe(400);
+  });
+
   it.each(['abc', '1.5', '-1', '0', '99999999999'])('PATCH and DELETE with id %s answer 404', async (id) => {
     expect((await demo('patch', `/${id}`).send({ role: 'x' })).status).toBe(404);
     expect((await demo('delete', `/${id}`)).status).toBe(404);
