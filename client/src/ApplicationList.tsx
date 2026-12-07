@@ -3,6 +3,7 @@ import ApplicationBoard from './ApplicationBoard'
 import ApplicationForm from './ApplicationForm'
 import { formatDate } from './format'
 import { useApplications } from './useApplications'
+import { useStoredState } from './useStoredState'
 import { STATUSES, type Application, type SortField, type Status } from './types'
 
 // 'YYYY-MM-DD' strings sort correctly as plain text. Missing dates go last
@@ -24,16 +25,22 @@ const SORTS = {
 export default function ApplicationList({ base }: { base: string }) {
   const { applications, error, save, remove } = useApplications(base)
   const [editing, setEditing] = useState<Application | 'new' | null>(null)
-  const [status, setStatus] = useState<Status | ''>('')
-  const [sort, setSort] = useState<keyof typeof SORTS>('Newest applied')
-  const [view, setView] = useState<'list' | 'board'>('list')
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useStoredState<Status | ''>('status', '')
+  const [sort, setSort] = useStoredState<keyof typeof SORTS>('sort', 'Newest applied')
+  const [view, setView] = useStoredState<'list' | 'board'>('view', 'list')
 
   if (error) return <p role="alert">{error}</p>
   if (!applications) return <p>Loading…</p>
 
   const record = editing === 'new' ? undefined : (editing ?? undefined)
   // filter() returns a new array, so sorting it in place leaves state untouched.
-  const visible = applications.filter((a) => !status || a.status === status).sort(SORTS[sort])
+  const needle = query.trim().toLowerCase()
+  const visible = applications
+    .filter((a) => !status || a.status === status)
+    .filter((a) => !needle || `${a.company} ${a.role}`.toLowerCase().includes(needle))
+    .sort(SORTS[sort])
+  const summary = STATUSES.map((s) => `${s}: ${applications.filter((a) => a.status === s).length}`).join(' · ')
 
   // Row/card actions have no form to show an error in, so surface it with an alert.
   const run = (action: Promise<unknown>) => action.catch((err: Error) => alert(err.message))
@@ -47,6 +54,7 @@ export default function ApplicationList({ base }: { base: string }) {
       <button onClick={() => setView(view === 'list' ? 'board' : 'list')}>
         {view === 'list' ? 'Board view' : 'List view'}
       </button>
+      <input type="search" placeholder="Search company or role" value={query} onChange={(e) => setQuery(e.target.value)} />
       <select value={status} onChange={(e) => setStatus(e.target.value as Status | '')}>
         <option value="">All statuses</option>
         {STATUSES.map((s) => <option key={s}>{s}</option>)}
@@ -54,6 +62,7 @@ export default function ApplicationList({ base }: { base: string }) {
       <select value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}>
         {Object.keys(SORTS).map((s) => <option key={s}>{s}</option>)}
       </select>
+      <p>{applications.length} total · {summary}</p>
       {editing && (
         <ApplicationForm
           key={record?.id ?? 'new'} // remount so defaultValues reset when switching records
