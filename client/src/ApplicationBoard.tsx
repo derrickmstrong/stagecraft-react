@@ -1,24 +1,13 @@
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import DeleteButton from './DeleteButton'
-import { formatDate } from './format'
-import StatusSelect from './StatusSelect'
+import ApplicationCard, { type CardActions } from './ApplicationCard'
 import { STATUS_STYLE } from './statusStyle'
-import { STATUSES, type Application, type Status } from './types'
-
-type Props = {
-  applications: Application[]
-  onEdit: (a: Application) => void
-  onDelete: (a: Application) => void
-  onMove: (a: Application, status: Status) => void
-}
+import { STATUSES, type Application } from './types'
 
 // One lane per status. The list arrives already filtered and sorted, so
-// each lane just picks its own cards and keeps that order. The scroll
-// container's padding keeps card outlines from being clipped at the edges.
-export default function ApplicationBoard({ applications, onEdit, onDelete, onMove }: Props) {
+// each lane just picks its own cards and keeps that order. Lanes stack on
+// phones and sit side by side (scrolling sideways if needed) from md up.
+export default function ApplicationBoard({ applications, ...actions }: CardActions & { applications: Application[] }) {
   return (
-    <div className="mt-4 grid auto-cols-[minmax(13.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto pb-2">
+    <div className="mt-4 grid gap-4 md:auto-cols-[minmax(13.5rem,1fr)] md:grid-flow-col md:overflow-x-auto md:pb-2">
       {STATUSES.map((status) => {
         const cards = applications.filter((a) => a.status === status)
         return (
@@ -30,26 +19,7 @@ export default function ApplicationBoard({ applications, onEdit, onDelete, onMov
             </h3>
             {cards.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">Nothing here</p>}
             {cards.map((a) => (
-              <Card key={a.id} className="shadow-xs transition-shadow hover:shadow-md">
-                <CardHeader>
-                  <CardTitle>{a.company}</CardTitle>
-                  <CardDescription>{a.role}</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-2 text-xs text-muted-foreground">
-                  <span>Applied {formatDate(a.date_applied)}</span>
-                  {a.interview_date && <span>Interview {formatDate(a.interview_date)}</span>}
-                  <StatusSelect
-                    label="Move to status"
-                    value={a.status}
-                    onValueChange={(next) => onMove(a, next as Status)}
-                    className="w-full"
-                  />
-                </CardContent>
-                <CardFooter className="gap-2">
-                  <Button variant="outline" size="sm" onClick={() => onEdit(a)}>Edit</Button>
-                  <DeleteButton name={a.company} onConfirm={() => onDelete(a)} />
-                </CardFooter>
-              </Card>
+              <ApplicationCard key={a.id} a={a} {...actions} />
             ))}
           </section>
         )

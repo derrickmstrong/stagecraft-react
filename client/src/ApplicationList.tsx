@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import ApplicationBoard from './ApplicationBoard'
+import ApplicationCard from './ApplicationCard'
 import ApplicationForm from './ApplicationForm'
 import DeleteButton from './DeleteButton'
 import { formatDate } from './format'
@@ -64,16 +65,17 @@ export default function ApplicationList({ base }: { base: string }) {
           placeholder="Search company or role"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-56"
+          className="w-full sm:w-56"
         />
         <StatusSelect
           label="Filter by status"
           allLabel="All statuses"
+          className="flex-1 sm:flex-none"
           value={status || 'all'}
           onValueChange={(v) => setStatus(v === 'all' ? '' : (v as Status))}
         />
         <Select value={sort} onValueChange={(v) => setSort(v as keyof typeof SORTS)}>
-          <SelectTrigger aria-label="Sort by">
+          <SelectTrigger aria-label="Sort by" className="flex-1 sm:flex-none">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -82,11 +84,11 @@ export default function ApplicationList({ base }: { base: string }) {
             ))}
           </SelectContent>
         </Select>
-        <div className="ml-auto flex gap-2">
-          <Button variant="outline" onClick={() => setView(view === 'list' ? 'board' : 'list')}>
+        <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
+          <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => setView(view === 'list' ? 'board' : 'list')}>
             {view === 'list' ? 'Board view' : 'List view'}
           </Button>
-          <Button onClick={() => setEditing('new')}>Add</Button>
+          <Button className="flex-1 sm:flex-none" onClick={() => setEditing('new')}>Add</Button>
         </div>
       </div>
       <div className="my-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -115,39 +117,46 @@ export default function ApplicationList({ base }: { base: string }) {
       ) : view === 'board' ? (
         <ApplicationBoard applications={visible} onEdit={setEditing} onDelete={handleDelete} onMove={handleMove} />
       ) : (
-        <div className="rounded-xl border bg-card shadow-xs">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Company</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Applied</TableHead>
-                <TableHead>Interview</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visible.map((a) => (
-                <TableRow key={a.id}>
-                  <TableCell className="font-medium">{a.company}</TableCell>
-                  <TableCell>{a.role}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={STATUS_STYLE[a.status].badge}>{a.status}</Badge>
-                  </TableCell>
-                  <TableCell>{formatDate(a.date_applied)}</TableCell>
-                  <TableCell>{formatDate(a.interview_date)}</TableCell>
-                  <TableCell>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" onClick={() => setEditing(a)}>Edit</Button>
-                      <DeleteButton name={a.company} onConfirm={() => handleDelete(a)} />
-                    </div>
-                  </TableCell>
+        <>
+          <div className="grid items-start gap-3 sm:grid-cols-2 lg:hidden">
+            {visible.map((a) => (
+              <ApplicationCard key={a.id} a={a} onEdit={setEditing} onDelete={handleDelete} onMove={handleMove} />
+            ))}
+          </div>
+          <div className="hidden rounded-xl border bg-card shadow-xs lg:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Company</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Applied</TableHead>
+                  <TableHead>Interview</TableHead>
+                  <TableHead />
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {visible.map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell className="font-medium">{a.company}</TableCell>
+                    <TableCell>{a.role}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className={STATUS_STYLE[a.status].badge}>{a.status}</Badge>
+                    </TableCell>
+                    <TableCell>{formatDate(a.date_applied)}</TableCell>
+                    <TableCell>{formatDate(a.interview_date)}</TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setEditing(a)}>Edit</Button>
+                        <DeleteButton name={a.company} onConfirm={() => handleDelete(a)} />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
     </>
   )
