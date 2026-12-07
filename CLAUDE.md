@@ -10,13 +10,19 @@ See `README.md` for the stack summary and how to run it locally.
   create/edit/delete, status filter, search, sort, per-status counts, and
   a public `/demo` mode. Filter/sort/search run in the client; view,
   sort, and filter choices are remembered in `localStorage`.
+- Styling: Tailwind v4 + shadcn/ui (Radix base, Nova preset). Components
+  live in `client/src/components/ui/` (add more with
+  `npx shadcn@latest add <name>`). One color per status in
+  `client/src/statusStyle.ts`. Responsive: phones get stacked cards,
+  tablets a two-column card grid, `lg` (1024px) and up the table; the
+  board lanes stack on phones and sit side by side from `md`.
 - Server: Express API built — auth (login/logout/me), applications CRUD,
   `/demo` routes, both cron jobs (interview reminders, nightly demo
   reset). `date` columns are returned as `YYYY-MM-DD` strings
   (`src/db/pool.ts`).
 - Owner account seeded; schema migrated onto the live database.
 - No automated tests yet.
-- Next up: not decided. Candidates: styling pass, tests, deployment.
+- Next up: tests, then deployment (one phase at a time).
 
 Work on this repo may happen from more than one place (a chat session,
 Claude Code in VS Code, etc.) — before you finish working here, update
