@@ -6,14 +6,17 @@ See `README.md` for the stack summary and how to run it locally.
 
 ## Status (keep this current)
 
-- Client: Vite + React + TS scaffold in place. UI not built yet.
-- Server: Express API built — auth, applications CRUD, `/demo` routes,
-  both cron jobs (interview reminders, nightly demo reset). Schema
-  migrated onto the live database; demo data seeded and verified.
-- Owner account not seeded yet (needs a real password via
-  `npm run seed:owner`).
-- Next up: client UI — application list/board, create/edit forms,
-  filter/sort.
+- Client: built. Session gate + login, list and board views (one toggle),
+  create/edit/delete, status filter, search, sort, per-status counts, and
+  a public `/demo` mode. Filter/sort/search run in the client; view,
+  sort, and filter choices are remembered in `localStorage`.
+- Server: Express API built — auth (login/logout/me), applications CRUD,
+  `/demo` routes, both cron jobs (interview reminders, nightly demo
+  reset). `date` columns are returned as `YYYY-MM-DD` strings
+  (`src/db/pool.ts`).
+- Owner account seeded; schema migrated onto the live database.
+- No automated tests yet.
+- Next up: not decided. Candidates: styling pass, tests, deployment.
 
 Work on this repo may happen from more than one place (a chat session,
 Claude Code in VS Code, etc.) — before you finish working here, update
