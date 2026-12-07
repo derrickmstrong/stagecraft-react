@@ -63,7 +63,7 @@ function App() {
   const isDemo = window.location.pathname === '/demo'
 
   return (
-    <main className="mx-auto max-w-8xl p-6">
+    <main className="mx-auto max-w-7xl p-6">
       {isDemo ? (
         <>
           <Header>
