@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import ApplicationBoard from './ApplicationBoard'
 import ApplicationCard from './ApplicationCard'
 import ApplicationForm from './ApplicationForm'
 import DeleteButton from './DeleteButton'
 import { formatDate } from './format'
-import StatusSelect from './StatusSelect'
+import ListToolbar, { type View } from './ListToolbar'
 import { STATUS_STYLE } from './statusStyle'
 import { useApplications } from './useApplications'
 import { useStoredState } from './useStoredState'
-import { countByStatus, queryApplications, SORTS, type SortName } from './applicationQuery'
+import { countByStatus, queryApplications, type SortName } from './applicationQuery'
 import type { Application, Status } from './types'
 
 export default function ApplicationList({ base }: { base: string }) {
@@ -22,7 +20,7 @@ export default function ApplicationList({ base }: { base: string }) {
   const [query, setQuery] = useState('')
   const [status, setStatus] = useStoredState<Status | ''>('status', '')
   const [sort, setSort] = useStoredState<SortName>('sort', 'Newest applied')
-  const [view, setView] = useStoredState<'list' | 'board'>('view', 'list')
+  const [view, setView] = useStoredState<View>('view', 'list')
 
   if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>
   if (!applications) return <p className="text-sm text-muted-foreground">Loading…</p>
@@ -39,38 +37,17 @@ export default function ApplicationList({ base }: { base: string }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          placeholder="Search company or role"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="w-full sm:w-56"
-        />
-        <StatusSelect
-          label="Filter by status"
-          allLabel="All statuses"
-          className="flex-1 sm:flex-none"
-          value={status || 'all'}
-          onValueChange={(v) => setStatus(v === 'all' ? '' : (v as Status))}
-        />
-        <Select value={sort} onValueChange={(v) => setSort(v as SortName)}>
-          <SelectTrigger aria-label="Sort by" className="flex-1 sm:flex-none">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.keys(SORTS).map((s) => (
-              <SelectItem key={s} value={s}>{s}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
-          <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => setView(view === 'list' ? 'board' : 'list')}>
-            {view === 'list' ? 'Board view' : 'List view'}
-          </Button>
-          <Button className="flex-1 sm:flex-none" onClick={() => setEditing('new')}>Add</Button>
-        </div>
-      </div>
+      <ListToolbar
+        search={query}
+        onSearch={setQuery}
+        status={status}
+        onStatus={setStatus}
+        sort={sort}
+        onSort={setSort}
+        view={view}
+        onView={setView}
+        onAdd={() => setEditing('new')}
+      />
       <div className="my-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <span>{applications.length} total</span>
         {counts.map(([s, n]) => (
