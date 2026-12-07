@@ -1,4 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import StatusSelect from './StatusSelect'
 import { STATUSES, type Application, type ApplicationInput } from './types'
 
 type Props = {
@@ -6,6 +11,9 @@ type Props = {
   onSubmit: (input: ApplicationInput) => Promise<void>
   onCancel: () => void
 }
+
+// A label that wraps its control: no ids needed, and clicking the text focuses it.
+const field = 'grid gap-1.5'
 
 export default function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
   const [error, setError] = useState('')
@@ -24,29 +32,28 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }: Props) 
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label>Company <input name="company" defaultValue={initial?.company} required /></label>
-      <label>Role <input name="role" defaultValue={initial?.role} required /></label>
-      <label>
+    <form onSubmit={handleSubmit} className="my-4 grid max-w-md gap-3">
+      <Label className={field}>Company <Input name="company" defaultValue={initial?.company} required /></Label>
+      <Label className={field}>Role <Input name="role" defaultValue={initial?.role} required /></Label>
+      <Label className={field}>
         Status
-        <select name="status" defaultValue={initial?.status}>
-          {STATUSES.map((s) => <option key={s}>{s}</option>)}
-        </select>
-      </label>
-      <label>
+        {/* `name` makes Radix render a hidden input, so FormData still sees the value */}
+        <StatusSelect name="status" defaultValue={initial?.status ?? STATUSES[0]} className="w-full" />
+      </Label>
+      <Label className={field}>
         Applied
-        <input
-          name="date_applied"
-          type="date"
-          defaultValue={initial?.date_applied ?? today}
-          required
-        />
-      </label>
-      <label>Interview <input name="interview_date" type="date" defaultValue={initial?.interview_date ?? ''} /></label>
-      <label>Notes <textarea name="notes" defaultValue={initial?.notes ?? ''} /></label>
-      <button>{initial ? 'Save' : 'Add'}</button>
-      <button type="button" onClick={onCancel}>Cancel</button>
-      {error && <p role="alert">{error}</p>}
+        <Input name="date_applied" type="date" defaultValue={initial?.date_applied ?? today} required />
+      </Label>
+      <Label className={field}>
+        Interview
+        <Input name="interview_date" type="date" defaultValue={initial?.interview_date ?? ''} />
+      </Label>
+      <Label className={field}>Notes <Textarea name="notes" defaultValue={initial?.notes ?? ''} /></Label>
+      <div className="flex gap-2">
+        <Button>{initial ? 'Save' : 'Add'}</Button>
+        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+      </div>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </form>
   )
 }

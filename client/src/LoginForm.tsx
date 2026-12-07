@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { request } from './api/client'
 
 export default function LoginForm({ onSignedIn }: { onSignedIn: () => void }) {
@@ -17,14 +19,12 @@ export default function LoginForm({ onSignedIn }: { onSignedIn: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input name="email" type="email" placeholder="Email" required />
-      <input name="password" type="password" placeholder="Password" required />
-      <button>Sign in</button>
-      {error && <p role="alert">{error}</p>}
-      <p>
-        <a href="/demo">View the demo</a>
-      </p>
+    <form onSubmit={handleSubmit} className="grid max-w-sm gap-3">
+      <Input name="email" type="email" placeholder="Email" required />
+      <Input name="password" type="password" placeholder="Password" required />
+      <Button>Sign in</Button>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <a href="/demo" className="text-sm text-muted-foreground underline underline-offset-4">View the demo</a>
     </form>
   )
 }

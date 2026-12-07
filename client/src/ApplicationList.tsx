@@ -1,7 +1,14 @@
 import { useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import ApplicationBoard from './ApplicationBoard'
 import ApplicationForm from './ApplicationForm'
+import DeleteButton from './DeleteButton'
 import { formatDate } from './format'
+import StatusSelect from './StatusSelect'
 import { useApplications } from './useApplications'
 import { useStoredState } from './useStoredState'
 import { STATUSES, type Application, type SortField, type Status } from './types'
@@ -44,24 +51,33 @@ export default function ApplicationList({ base }: { base: string }) {
 
   // Row/card actions have no form to show an error in, so surface it with an alert.
   const run = (action: Promise<unknown>) => action.catch((err: Error) => alert(err.message))
-  const handleDelete = (a: Application) => confirm(`Delete ${a.company}?`) && run(remove(a.id))
+  const handleDelete = (a: Application) => run(remove(a.id))
   // PATCH overwrites interview_date, so a move re-sends the whole record with the new status.
   const handleMove = (a: Application, next: Status) => run(save({ ...a, status: next, notes: a.notes ?? '' }, a.id))
 
   return (
     <>
-      <button onClick={() => setEditing('new')}>Add</button>
-      <button onClick={() => setView(view === 'list' ? 'board' : 'list')}>
+      <Button onClick={() => setEditing('new')}>Add</Button>
+      <Button variant="outline" onClick={() => setView(view === 'list' ? 'board' : 'list')}>
         {view === 'list' ? 'Board view' : 'List view'}
-      </button>
-      <input type="search" placeholder="Search company or role" value={query} onChange={(e) => setQuery(e.target.value)} />
-      <select value={status} onChange={(e) => setStatus(e.target.value as Status | '')}>
-        <option value="">All statuses</option>
-        {STATUSES.map((s) => <option key={s}>{s}</option>)}
-      </select>
-      <select value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}>
-        {Object.keys(SORTS).map((s) => <option key={s}>{s}</option>)}
-      </select>
+      </Button>
+      <Input type="search" placeholder="Search company or role" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <StatusSelect
+        label="Filter by status"
+        allLabel="All statuses"
+        value={status || 'all'}
+        onValueChange={(v) => setStatus(v === 'all' ? '' : (v as Status))}
+      />
+      <Select value={sort} onValueChange={(v) => setSort(v as keyof typeof SORTS)}>
+        <SelectTrigger aria-label="Sort by">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {Object.keys(SORTS).map((s) => (
+            <SelectItem key={s} value={s}>{s}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <p>{applications.length} total · {summary}</p>
       {editing && (
         <ApplicationForm
@@ -79,33 +95,37 @@ export default function ApplicationList({ base }: { base: string }) {
       ) : view === 'board' ? (
         <ApplicationBoard applications={visible} onEdit={setEditing} onDelete={handleDelete} onMove={handleMove} />
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Company</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Applied</th>
-              <th>Interview</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Company</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Applied</TableHead>
+              <TableHead>Interview</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {visible.map((a) => (
-              <tr key={a.id}>
-                <td>{a.company}</td>
-                <td>{a.role}</td>
-                <td>{a.status}</td>
-                <td>{formatDate(a.date_applied)}</td>
-                <td>{formatDate(a.interview_date)}</td>
-                <td>
-                  <button onClick={() => setEditing(a)}>Edit</button>
-                  <button onClick={() => handleDelete(a)}>Delete</button>
-                </td>
-              </tr>
+              <TableRow key={a.id}>
+                <TableCell className="font-medium">{a.company}</TableCell>
+                <TableCell>{a.role}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary">{a.status}</Badge>
+                </TableCell>
+                <TableCell>{formatDate(a.date_applied)}</TableCell>
+                <TableCell>{formatDate(a.interview_date)}</TableCell>
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setEditing(a)}>Edit</Button>
+                    <DeleteButton name={a.company} onConfirm={() => handleDelete(a)} />
+                  </div>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
     </>
   )

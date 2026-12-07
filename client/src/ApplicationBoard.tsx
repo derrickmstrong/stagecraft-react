@@ -1,4 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import DeleteButton from './DeleteButton'
 import { formatDate } from './format'
+import StatusSelect from './StatusSelect'
 import { STATUSES, type Application, type Status } from './types'
 
 type Props = {
@@ -12,26 +16,35 @@ type Props = {
 // each column just picks its own cards and keeps that order.
 export default function ApplicationBoard({ applications, onEdit, onDelete, onMove }: Props) {
   return (
-    <div className="board">
+    <div className="mt-4 grid auto-cols-[minmax(14rem,1fr)] grid-flow-col gap-4 overflow-x-auto">
       {STATUSES.map((status) => {
         const cards = applications.filter((a) => a.status === status)
         return (
-          <section key={status}>
-            <h3>{status} ({cards.length})</h3>
+          <section key={status} className="grid content-start gap-2">
+            <h3 className="text-sm font-medium">
+              {status} <span className="text-muted-foreground">({cards.length})</span>
+            </h3>
             {cards.map((a) => (
-              <article className="card" key={a.id}>
-                <strong>{a.company}</strong>
-                <span>{a.role}</span>
-                <small>Applied {formatDate(a.date_applied)}</small>
-                {a.interview_date && <small>Interview {formatDate(a.interview_date)}</small>}
-                <select aria-label="Move to status" value={a.status} onChange={(e) => onMove(a, e.target.value as Status)}>
-                  {STATUSES.map((s) => <option key={s}>{s}</option>)}
-                </select>
-                <div>
-                  <button onClick={() => onEdit(a)}>Edit</button>
-                  <button onClick={() => onDelete(a)}>Delete</button>
-                </div>
-              </article>
+              <Card key={a.id} size="sm">
+                <CardHeader>
+                  <CardTitle>{a.company}</CardTitle>
+                  <CardDescription>{a.role}</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-2 text-xs text-muted-foreground">
+                  <span>Applied {formatDate(a.date_applied)}</span>
+                  {a.interview_date && <span>Interview {formatDate(a.interview_date)}</span>}
+                  <StatusSelect
+                    label="Move to status"
+                    value={a.status}
+                    onValueChange={(next) => onMove(a, next as Status)}
+                    className="w-full"
+                  />
+                </CardContent>
+                <CardFooter className="gap-2">
+                  <Button variant="outline" size="sm" onClick={() => onEdit(a)}>Edit</Button>
+                  <DeleteButton name={a.company} onConfirm={() => onDelete(a)} />
+                </CardFooter>
+              </Card>
             ))}
           </section>
         )
