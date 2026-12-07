@@ -28,3 +28,15 @@ td {
   text-align: left;
   border-bottom: 1px solid #e3e6eb;
 }
+
+form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 28rem;
+  margin: 1rem 0;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+}

@@ -33,6 +33,10 @@ export async function request<T>(
   })
 
   if (!res.ok) {
+    // An expired session mid-use: reload, and Gate's /auth/me check will
+    // show the login form. Auth calls are exempt, or a wrong password (or
+    // the first /auth/me check) would reload forever.
+    if (res.status === 401 && !path.startsWith('/auth')) window.location.reload()
     // The server replies { error: string } on failures; fall back to the
     // status text if the body isn't JSON (e.g. a proxy error page).
     const data = (await res.json().catch(() => null)) as { error?: string } | null

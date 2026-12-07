@@ -16,11 +16,12 @@ export type Application = {
   company: string
   role: string
   status: Status
-  // node-postgres serializes DATE/TIMESTAMP columns as ISO strings in JSON,
-  // so these arrive as strings, not Date objects.
+  // 'YYYY-MM-DD' strings (server/src/db/pool.ts keeps DATE columns as text),
+  // which is exactly what <input type="date"> reads and writes.
   date_applied: string
   interview_date: string | null
   notes: string | null
+  // ISO timestamps
   created_at: string
   updated_at: string
 }
@@ -32,7 +33,7 @@ export type ApplicationInput = {
   status: Status
   date_applied: string
   interview_date: string | null
-  notes: string | null
+  notes: string
 }
 
 export type SortField = 'date_applied' | 'interview_date'
