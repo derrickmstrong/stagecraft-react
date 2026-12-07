@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { Router } from 'express';
 import { pool } from '../db/pool';
 import { requireAuth, signSession } from '../middleware/auth';
+import { loginLimiter } from '../middleware/rateLimit';
 
 export const authRouter = Router();
 
@@ -10,7 +11,7 @@ export const authRouter = Router();
  * purpose. The account is created once via `npm run seed:owner` (see
  * src/seed/seedOwner.ts), using a password only Derrick knows.
  */
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body as { email?: string; password?: string };
 
   // typeof matters: a JSON body can hold numbers or arrays, which would reach bcrypt or Postgres as the wrong type.
