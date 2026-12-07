@@ -8,12 +8,12 @@ const created: number[] = [];
 // A real row in the test database. `cookie` is a valid session for it, ready
 // for supertest's .set('Cookie', cookie). Everything created is deleted by
 // teardown() (applications go with their user, via ON DELETE CASCADE).
-export async function createUser({ password = 'correct-horse' } = {}) {
+export async function createUser({ password = 'correct-horse', demo = false } = {}) {
   const email = `test-${randomUUID()}@example.test`;
   const hash = await bcrypt.hash(password, 4); // cheap rounds: speed matters more than strength here
   const { rows } = await pool.query(
-    'insert into users (email, password_hash) values ($1, $2) returning id',
-    [email, hash],
+    'insert into users (email, password_hash, is_demo) values ($1, $2, $3) returning id',
+    [email, hash, demo],
   );
   const id: number = rows[0].id;
   created.push(id);
