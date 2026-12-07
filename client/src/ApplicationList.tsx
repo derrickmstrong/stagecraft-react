@@ -7,26 +7,23 @@ import ApplicationCard from './ApplicationCard'
 import ApplicationForm from './ApplicationForm'
 import DeleteButton from './DeleteButton'
 import { formatDate } from './format'
-import ListToolbar, { type View } from './ListToolbar'
+import ListToolbar from './ListToolbar'
 import { STATUS_STYLE } from './statusStyle'
 import { useApplications } from './useApplications'
-import { useStoredState } from './useStoredState'
-import { countByStatus, queryApplications, type SortName } from './applicationQuery'
+import { useListControls } from './useListControls'
+import { countByStatus, queryApplications } from './applicationQuery'
 import type { Application, Status } from './types'
 
 export default function ApplicationList({ base }: { base: string }) {
   const { applications, error, save, remove } = useApplications(base)
   const [editing, setEditing] = useState<Application | 'new' | null>(null)
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useStoredState<Status | ''>('status', '')
-  const [sort, setSort] = useStoredState<SortName>('sort', 'Newest applied')
-  const [view, setView] = useStoredState<View>('view', 'list')
+  const controls = useListControls()
 
   if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>
   if (!applications) return <p className="text-sm text-muted-foreground">Loading…</p>
 
   const record = editing === 'new' ? undefined : (editing ?? undefined)
-  const visible = queryApplications(applications, { status, search: query, sort })
+  const visible = queryApplications(applications, controls)
   const counts = countByStatus(applications)
 
   // Row/card actions have no form to show an error in, so surface it with an alert.
@@ -37,17 +34,7 @@ export default function ApplicationList({ base }: { base: string }) {
 
   return (
     <>
-      <ListToolbar
-        search={query}
-        onSearch={setQuery}
-        status={status}
-        onStatus={setStatus}
-        sort={sort}
-        onSort={setSort}
-        view={view}
-        onView={setView}
-        onAdd={() => setEditing('new')}
-      />
+      <ListToolbar controls={controls} onAdd={() => setEditing('new')} />
       <div className="my-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <span>{applications.length} total</span>
         {counts.map(([s, n]) => (
@@ -71,7 +58,7 @@ export default function ApplicationList({ base }: { base: string }) {
         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           {applications.length === 0 ? 'No records yet.' : 'Nothing matches this filter.'}
         </p>
-      ) : view === 'board' ? (
+      ) : controls.view === 'board' ? (
         <ApplicationBoard applications={visible} onEdit={setEditing} onDelete={handleDelete} onMove={handleMove} />
       ) : (
         <>
