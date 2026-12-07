@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -10,12 +10,13 @@ type Props = {
   initial?: Application // present when editing, absent when creating
   onSubmit: (input: ApplicationInput) => Promise<void>
   onCancel: () => void
+  children?: ReactNode // extra actions at the end of the button row
 }
 
 // A label that wraps its control: no ids needed, and clicking the text focuses it.
 const field = 'grid gap-1.5'
 
-export default function ApplicationForm({ initial, onSubmit, onCancel }: Props) {
+export default function ApplicationForm({ initial, onSubmit, onCancel, children }: Props) {
   const [error, setError] = useState('')
   const [today] = useState(() => new Date().toLocaleDateString('en-CA')) // 'YYYY-MM-DD' in local time
 
@@ -32,14 +33,16 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }: Props) 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="my-4 grid max-w-md gap-3">
+    <form onSubmit={handleSubmit} className="grid gap-3">
       <Label className={field}>Company <Input name="company" defaultValue={initial?.company} required /></Label>
       <Label className={field}>Role <Input name="role" defaultValue={initial?.role} required /></Label>
-      <Label className={field}>
-        Status
-        {/* `name` makes Radix render a hidden input, so FormData still sees the value */}
-        <StatusSelect name="status" defaultValue={initial?.status ?? STATUSES[0]} className="w-full" />
-      </Label>
+      {!initial && (
+        <Label className={field}>
+          Status
+          {/* `name` makes Radix render a hidden input, so FormData still sees the value */}
+          <StatusSelect name="status" defaultValue={STATUSES[0]} className="w-full" />
+        </Label>
+      )}
       <Label className={field}>
         Applied
         <Input name="date_applied" type="date" defaultValue={initial?.date_applied ?? today} required />
@@ -52,6 +55,7 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }: Props) 
       <div className="flex gap-2">
         <Button>{initial ? 'Save' : 'Add'}</Button>
         <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+        {children}
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </form>
