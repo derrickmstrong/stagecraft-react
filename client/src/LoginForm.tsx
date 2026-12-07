@@ -19,12 +19,12 @@ export default function LoginForm({ onSignedIn }: { onSignedIn: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid max-w-sm gap-3">
+    <form onSubmit={handleSubmit} className="mx-auto grid w-full max-w-sm gap-3">
       <Input name="email" type="email" placeholder="Email" required />
       <Input name="password" type="password" placeholder="Password" required />
       <Button>Sign in</Button>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <a href="/demo" className="text-sm text-muted-foreground underline underline-offset-4">View the demo</a>
+      {error && <p role="alert" className="text-center text-sm text-destructive">{error}</p>}
+      <a href="/demo" className="text-center text-sm text-muted-foreground underline underline-offset-4">View the demo</a>
     </form>
   )
 }

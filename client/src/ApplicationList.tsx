@@ -9,6 +9,7 @@ import ApplicationForm from './ApplicationForm'
 import DeleteButton from './DeleteButton'
 import { formatDate } from './format'
 import StatusSelect from './StatusSelect'
+import { STATUS_STYLE } from './statusStyle'
 import { useApplications } from './useApplications'
 import { useStoredState } from './useStoredState'
 import { STATUSES, type Application, type SortField, type Status } from './types'
@@ -37,8 +38,8 @@ export default function ApplicationList({ base }: { base: string }) {
   const [sort, setSort] = useStoredState<keyof typeof SORTS>('sort', 'Newest applied')
   const [view, setView] = useStoredState<'list' | 'board'>('view', 'list')
 
-  if (error) return <p role="alert">{error}</p>
-  if (!applications) return <p>Loading…</p>
+  if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>
+  if (!applications) return <p className="text-sm text-muted-foreground">Loading…</p>
 
   const record = editing === 'new' ? undefined : (editing ?? undefined)
   // filter() returns a new array, so sorting it in place leaves state untouched.
@@ -47,7 +48,7 @@ export default function ApplicationList({ base }: { base: string }) {
     .filter((a) => !status || a.status === status)
     .filter((a) => !needle || `${a.company} ${a.role}`.toLowerCase().includes(needle))
     .sort(SORTS[sort])
-  const summary = STATUSES.map((s) => `${s}: ${applications.filter((a) => a.status === s).length}`).join(' · ')
+  const counts = STATUSES.map((s) => [s, applications.filter((a) => a.status === s).length] as const)
 
   // Row/card actions have no form to show an error in, so surface it with an alert.
   const run = (action: Promise<unknown>) => action.catch((err: Error) => alert(err.message))
@@ -57,28 +58,45 @@ export default function ApplicationList({ base }: { base: string }) {
 
   return (
     <>
-      <Button onClick={() => setEditing('new')}>Add</Button>
-      <Button variant="outline" onClick={() => setView(view === 'list' ? 'board' : 'list')}>
-        {view === 'list' ? 'Board view' : 'List view'}
-      </Button>
-      <Input type="search" placeholder="Search company or role" value={query} onChange={(e) => setQuery(e.target.value)} />
-      <StatusSelect
-        label="Filter by status"
-        allLabel="All statuses"
-        value={status || 'all'}
-        onValueChange={(v) => setStatus(v === 'all' ? '' : (v as Status))}
-      />
-      <Select value={sort} onValueChange={(v) => setSort(v as keyof typeof SORTS)}>
-        <SelectTrigger aria-label="Sort by">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {Object.keys(SORTS).map((s) => (
-            <SelectItem key={s} value={s}>{s}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <p>{applications.length} total · {summary}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          placeholder="Search company or role"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="w-56"
+        />
+        <StatusSelect
+          label="Filter by status"
+          allLabel="All statuses"
+          value={status || 'all'}
+          onValueChange={(v) => setStatus(v === 'all' ? '' : (v as Status))}
+        />
+        <Select value={sort} onValueChange={(v) => setSort(v as keyof typeof SORTS)}>
+          <SelectTrigger aria-label="Sort by">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.keys(SORTS).map((s) => (
+              <SelectItem key={s} value={s}>{s}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <div className="ml-auto flex gap-2">
+          <Button variant="outline" onClick={() => setView(view === 'list' ? 'board' : 'list')}>
+            {view === 'list' ? 'Board view' : 'List view'}
+          </Button>
+          <Button onClick={() => setEditing('new')}>Add</Button>
+        </div>
+      </div>
+      <div className="my-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <span>{applications.length} total</span>
+        {counts.map(([s, n]) => (
+          <Badge key={s} variant={n ? 'secondary' : 'outline'} className={n ? STATUS_STYLE[s].badge : ''}>
+            {s}: {n}
+          </Badge>
+        ))}
+      </div>
       {editing && (
         <ApplicationForm
           key={record?.id ?? 'new'} // remount so defaultValues reset when switching records
@@ -91,41 +109,45 @@ export default function ApplicationList({ base }: { base: string }) {
         />
       )}
       {visible.length === 0 ? (
-        <p>{applications.length === 0 ? 'No records yet.' : 'Nothing matches this filter.'}</p>
+        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+          {applications.length === 0 ? 'No records yet.' : 'Nothing matches this filter.'}
+        </p>
       ) : view === 'board' ? (
         <ApplicationBoard applications={visible} onEdit={setEditing} onDelete={handleDelete} onMove={handleMove} />
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Company</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Applied</TableHead>
-              <TableHead>Interview</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((a) => (
-              <TableRow key={a.id}>
-                <TableCell className="font-medium">{a.company}</TableCell>
-                <TableCell>{a.role}</TableCell>
-                <TableCell>
-                  <Badge variant="secondary">{a.status}</Badge>
-                </TableCell>
-                <TableCell>{formatDate(a.date_applied)}</TableCell>
-                <TableCell>{formatDate(a.interview_date)}</TableCell>
-                <TableCell>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setEditing(a)}>Edit</Button>
-                    <DeleteButton name={a.company} onConfirm={() => handleDelete(a)} />
-                  </div>
-                </TableCell>
+        <div className="rounded-xl border bg-card shadow-xs">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Company</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Applied</TableHead>
+                <TableHead>Interview</TableHead>
+                <TableHead />
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {visible.map((a) => (
+                <TableRow key={a.id}>
+                  <TableCell className="font-medium">{a.company}</TableCell>
+                  <TableCell>{a.role}</TableCell>
+                  <TableCell>
+                    <Badge variant="secondary" className={STATUS_STYLE[a.status].badge}>{a.status}</Badge>
+                  </TableCell>
+                  <TableCell>{formatDate(a.date_applied)}</TableCell>
+                  <TableCell>{formatDate(a.interview_date)}</TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={() => setEditing(a)}>Edit</Button>
+                      <DeleteButton name={a.company} onConfirm={() => handleDelete(a)} />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
     </>
   )
