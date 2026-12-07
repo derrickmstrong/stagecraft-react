@@ -25,7 +25,7 @@ export default function ApplicationList({ base }: { base: string }) {
   // Delete and move have no form to show an error in, so surface it with an alert.
   const run = (action: Promise<unknown>) => action.catch((err: Error) => alert(err.message))
   const open = (a: Application) => setEditing(a.id)
-  const handleDelete = (a: Application) => run(remove(a.id).then(() => setEditing(null)))
+  const handleDelete = (a: Application) => run(remove(a.id))
   // PATCH overwrites interview_date, so a move re-sends the whole record with the new status.
   const handleMove = (a: Application, next: Status) => run(save({ ...a, status: next, notes: a.notes ?? '' }, a.id))
 
