@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { applicationsRouter } from './routes/applications';
 import { authRouter } from './routes/auth';
+import { cronRouter } from './routes/cron';
 import { demoRouter } from './routes/demo';
 
 // The configured app, with no listening and no scheduled jobs, so tests can
@@ -18,3 +19,4 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRouter);
 app.use('/api/applications', applicationsRouter);
 app.use('/api/demo', demoRouter);
+app.use('/api/cron', cronRouter);

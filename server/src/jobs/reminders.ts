@@ -1,14 +1,13 @@
-import cron from 'node-cron';
 import { pool } from '../db/pool';
 import { interviewReminderEmail, sendEmail } from '../lib/email';
 
 /**
- * Runs once a day. Finds applications (belonging to real, non-demo users)
+ * Run once a day by Vercel Cron, through GET /api/cron/reminders. Finds applications (belonging to real, non-demo users)
  * with an interview tomorrow, skips any that already have a logged
  * 'interview_reminder' send for that application, emails the owner, and
  * logs it — so a server restart or a re-run never double-sends.
  */
-async function sendDueReminders(): Promise<void> {
+export async function sendDueReminders(): Promise<void> {
   const { rows } = await pool.query(`
     select a.id, a.company, a.role, a.interview_date, u.email
     from applications a
@@ -34,13 +33,3 @@ async function sendDueReminders(): Promise<void> {
     }
   }
 }
-
-/** Runs every day at 7am server time. */
-export function startReminderJob(): void {
-  cron.schedule('0 7 * * *', () => {
-    sendDueReminders().catch((err) => console.error('[reminders] job failed', err));
-  });
-}
-
-// Exported for manual/local testing: `ts-node -e "require('./src/jobs/reminders').sendDueReminders()"`
-export { sendDueReminders };
