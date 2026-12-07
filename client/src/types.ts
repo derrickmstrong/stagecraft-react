@@ -37,4 +37,3 @@ export type ApplicationInput = {
 }
 
 export type SortField = 'date_applied' | 'interview_date'
-export type SortDir = 'asc' | 'desc'

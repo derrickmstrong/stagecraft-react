@@ -28,5 +28,10 @@ export function useApplications(base: string) {
     setVersion((v) => v + 1)
   }
 
-  return { applications, error, save }
+  async function remove(id: number) {
+    await request(`${base}/${id}`, { method: 'DELETE' })
+    setVersion((v) => v + 1)
+  }
+
+  return { applications, error, save, remove }
 }
