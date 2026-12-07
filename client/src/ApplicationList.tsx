@@ -8,10 +8,11 @@ import ApplicationForm from './ApplicationForm'
 import DeleteButton from './DeleteButton'
 import { formatDate } from './format'
 import ListToolbar from './ListToolbar'
+import StatusSummary from './StatusSummary'
 import { STATUS_STYLE } from './statusStyle'
 import { useApplications } from './useApplications'
 import { useListControls } from './useListControls'
-import { countByStatus, queryApplications } from './applicationQuery'
+import { queryApplications } from './applicationQuery'
 import type { Application, Status } from './types'
 
 export default function ApplicationList({ base }: { base: string }) {
@@ -24,7 +25,6 @@ export default function ApplicationList({ base }: { base: string }) {
 
   const record = editing === 'new' ? undefined : (editing ?? undefined)
   const visible = queryApplications(applications, controls)
-  const counts = countByStatus(applications)
 
   // Row/card actions have no form to show an error in, so surface it with an alert.
   const run = (action: Promise<unknown>) => action.catch((err: Error) => alert(err.message))
@@ -35,14 +35,7 @@ export default function ApplicationList({ base }: { base: string }) {
   return (
     <>
       <ListToolbar controls={controls} onAdd={() => setEditing('new')} />
-      <div className="my-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span>{applications.length} total</span>
-        {counts.map(([s, n]) => (
-          <Badge key={s} variant={n ? 'secondary' : 'outline'} className={n ? STATUS_STYLE[s].badge : ''}>
-            {s}: {n}
-          </Badge>
-        ))}
-      </div>
+      <StatusSummary applications={applications} />
       {editing && (
         <ApplicationForm
           key={record?.id ?? 'new'} // remount so defaultValues reset when switching records
