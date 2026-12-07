@@ -40,3 +40,22 @@ label {
   display: grid;
   gap: 0.25rem;
 }
+
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(13rem, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+.card {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid #e3e6eb;
+  border-radius: 6px;
+}

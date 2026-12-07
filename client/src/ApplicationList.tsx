@@ -1,11 +1,9 @@
 import { useState } from 'react'
+import ApplicationBoard from './ApplicationBoard'
 import ApplicationForm from './ApplicationForm'
+import { formatDate } from './format'
 import { useApplications } from './useApplications'
 import { STATUSES, type Application, type SortField, type Status } from './types'
-
-// Dates are 'YYYY-MM-DD'. Appending a time makes JS parse them as local
-// midnight; without it they parse as UTC and can display a day early.
-const formatDate = (date: string | null) => (date ? new Date(`${date}T00:00`).toLocaleDateString() : '—')
 
 // 'YYYY-MM-DD' strings sort correctly as plain text. Missing dates go last
 // in either direction, so "Interview soonest" never leads with blanks.
@@ -28,6 +26,7 @@ export default function ApplicationList({ base }: { base: string }) {
   const [editing, setEditing] = useState<Application | 'new' | null>(null)
   const [status, setStatus] = useState<Status | ''>('')
   const [sort, setSort] = useState<keyof typeof SORTS>('Newest applied')
+  const [view, setView] = useState<'list' | 'board'>('list')
 
   if (error) return <p role="alert">{error}</p>
   if (!applications) return <p>Loading…</p>
@@ -36,13 +35,18 @@ export default function ApplicationList({ base }: { base: string }) {
   // filter() returns a new array, so sorting it in place leaves state untouched.
   const visible = applications.filter((a) => !status || a.status === status).sort(SORTS[sort])
 
-  function handleDelete(a: Application) {
-    if (confirm(`Delete ${a.company}?`)) remove(a.id).catch((err: Error) => alert(err.message))
-  }
+  // Row/card actions have no form to show an error in, so surface it with an alert.
+  const run = (action: Promise<unknown>) => action.catch((err: Error) => alert(err.message))
+  const handleDelete = (a: Application) => confirm(`Delete ${a.company}?`) && run(remove(a.id))
+  // PATCH overwrites interview_date, so a move re-sends the whole record with the new status.
+  const handleMove = (a: Application, next: Status) => run(save({ ...a, status: next, notes: a.notes ?? '' }, a.id))
 
   return (
     <>
       <button onClick={() => setEditing('new')}>Add</button>
+      <button onClick={() => setView(view === 'list' ? 'board' : 'list')}>
+        {view === 'list' ? 'Board view' : 'List view'}
+      </button>
       <select value={status} onChange={(e) => setStatus(e.target.value as Status | '')}>
         <option value="">All statuses</option>
         {STATUSES.map((s) => <option key={s}>{s}</option>)}
@@ -63,6 +67,8 @@ export default function ApplicationList({ base }: { base: string }) {
       )}
       {visible.length === 0 ? (
         <p>{applications.length === 0 ? 'No records yet.' : 'Nothing matches this filter.'}</p>
+      ) : view === 'board' ? (
+        <ApplicationBoard applications={visible} onEdit={setEditing} onDelete={handleDelete} onMove={handleMove} />
       ) : (
         <table>
           <thead>
